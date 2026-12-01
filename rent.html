@@ -112,6 +112,9 @@ footer{border-top:1px solid var(--line2);padding:22px 0 40px;color:var(--mut);fo
         <div><label>اسم الشركة</label><input id="name" required placeholder="مثال: كشري كيو"></div>
         <div><label>رقم الموبايل / واتساب</label><input id="phone" required placeholder="01xxxxxxxxx" inputmode="tel"></div>
         <div><label>نشاط الشركة</label><input id="business" placeholder="مطعم، عيادة، متجر ملابس…"></div>
+        <div><label>اسم صاحب النشاط (كما في الإثبات)</label><input id="proof_name" placeholder="الاسم بالكامل"></div>
+        <div><label>رابط موقعك أو صفحتك</label><input id="website" placeholder="https://..." inputmode="url"></div>
+        <div><label>صورة إثبات (بطاقة / سجل تجاري / فاتورة)</label><input id="proof" type="file" accept="image/*"><div class="meta" id="proofHint">هنضغط الصورة تلقائيًا قبل الإرسال.</div></div>
         <div><label>الباقة</label><select id="plan"><option value="basic">أساسي — 1,900 جنيه/شهر</option><option value="pro">احترافي — 3,900 جنيه/شهر</option><option value="business">أعمال — 7,900 جنيه/شهر</option></select></div>
         <div><label>بيانات الوكيل (منتجات، أسعار، سياسات، مواعيد)</label><textarea id="knowledge" placeholder="مثال: منيو، أسعار، مواعيد العمل، سياسة الاسترجاع…"></textarea></div>
         <button class="btn gold" type="submit" id="submitBtn">أسّس الوكيل</button>
@@ -143,11 +146,30 @@ footer{border-top:1px solid var(--line2);padding:22px 0 40px;color:var(--mut);fo
   document.querySelectorAll('[data-plan]').forEach(function(b){
     b.addEventListener('click',function(){planSel.value=b.getAttribute('data-plan');document.getElementById('start').scrollIntoView({behavior:'smooth'});});
   });
+  function readProof(file){
+    return new Promise(function(res){
+      if(!file) return res('');
+      if(!/^image\//.test(file.type)) return res('');
+      var img=new Image(), url=URL.createObjectURL(file);
+      img.onload=function(){
+        var max=900, w=img.width, h=img.height, k=Math.min(1,max/Math.max(w,h));
+        var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg',0.72));
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); res(''); };
+      img.src=url;
+    });
+  }
   f.addEventListener('submit',function(e){
     e.preventDefault();
     btn.disabled=true;msg.innerHTML='';
-    var body={action:'signup',name:document.getElementById('name').value,phone:document.getElementById('phone').value,business:document.getElementById('business').value,plan:planSel.value,knowledge:document.getElementById('knowledge').value};
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    var body={action:'signup',name:document.getElementById('name').value,phone:document.getElementById('phone').value,business:document.getElementById('business').value,plan:planSel.value,knowledge:document.getElementById('knowledge').value,website:document.getElementById('website').value,proof_name:document.getElementById('proof_name').value};
+    readProof(document.getElementById('proof').files[0]).then(function(dataUrl){
+      if(dataUrl) body.proof_image=dataUrl;
+      return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    })
       .then(function(r){return r.json();})
       .then(function(d){
         if(d.ok){
