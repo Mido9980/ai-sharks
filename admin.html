@@ -89,7 +89,7 @@ textarea{min-height:70px;margin-top:8px}
         var card=el('<div class="t">'+
           '<div class="top"><b>'+t.name+'</b><span class="badge b-'+(t.status||'pending')+'">'+(t.status==='active'?'مفعّل':t.status==='paused'?'موقوف':'مستني')+'</span></div>'+
           '<div class="meta">'+t.phone+' · '+t.plan+' · '+t.fee+' ج/شهر · رسائل: '+(t.msg_used||0)+'/'+(t.msg_limit||0)+' · ينتهي: '+(t.paid_until||'—')+' · مرجع الدفع: '+(t.last_pay_ref||'—')+'</div>'+
-          '<div class="link">https://mido9980.github.io/ai-sharks/chat.html?t='+t.slug+'</div>'+
+          '<div class="link">https://mido9980.github.iochat.html?t='+t.slug+'</div>'+
           '<textarea data-k="knowledge" placeholder="بيانات الشركة (منتجات، أسعار، سياسات)">'+(t.knowledge||'')+'</textarea>'+
           '<div class="row" style="margin-top:8px">'+
             '<input type="date" data-k="paid_until" value="'+(t.paid_until||'')+'" style="max-width:170px">'+
