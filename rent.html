@@ -124,7 +124,8 @@ footer{border-top:1px solid var(--line2);padding:22px 0 40px;color:var(--mut);fo
     <div>
       <div class="note" id="payNote">
         <b>طريقة الدفع</b><br>
-        تحويل على محفظة <span id="wtype">اتصالات كاش</span>: <code id="wnum">01000000000</code><br>
+        تحويل على محفظة <span id="wtype">اتصالات كاش</span>: <code id="wnum" data-full="01100102398">0110***398</code>
+        <button class="btn ghost" type="button" id="copyW" style="padding:6px 14px;font-size:12.5px">نسخ الرقم</button><br>
         بعد التحويل ابعت رقم العملية على واتساب، وهيتم تفعيل الوكيل خلال ساعات العمل.
         <br><br>
         <b>ملحوظة:</b> الاشتراك شهري ويتجدد بنفس القيمة، وتقدر تلغي في أي وقت قبل التجديد.
@@ -143,6 +144,26 @@ footer{border-top:1px solid var(--line2);padding:22px 0 40px;color:var(--mut);fo
 (function(){
   var API='https://shark-vision-labs.base44.app/functions/sharkTenant';
   var f=document.getElementById('f'),msg=document.getElementById('msg'),btn=document.getElementById('submitBtn'),planSel=document.getElementById('plan');
+  var wEl=document.getElementById('wnum');
+  var copyBtn=document.getElementById('copyW');
+  function reveal(){ wEl.textContent=wEl.getAttribute('data-full'); }
+  copyBtn.addEventListener('click',function(){
+    var full=wEl.getAttribute('data-full');
+    reveal();
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(full); }
+    else { var t=document.createElement('textarea'); t.value=full; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    copyBtn.textContent='تم النسخ ✓';
+    setTimeout(function(){copyBtn.textContent='نسخ الرقم';},2500);
+  });
+  fetch('https://shark-vision-labs.base44.app/functions/sharkAdmin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login'})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d&&d.ok&&d.wallet_number){
+        wEl.setAttribute('data-full',d.wallet_number);
+        if(d.wallet_type){ document.getElementById('wtype').textContent=d.wallet_type; }
+      }
+    }).catch(function(){});
+
   document.querySelectorAll('[data-plan]').forEach(function(b){
     b.addEventListener('click',function(){planSel.value=b.getAttribute('data-plan');document.getElementById('start').scrollIntoView({behavior:'smooth'});});
   });
