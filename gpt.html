@@ -256,75 +256,8 @@ footer{padding:8px 16px 16px}
 })();
 </script>
 
-<script>
-(function(){
-  var U='https://shark-vision-labs.base44.app/functions/sharkUser';
-  var gate=document.getElementById('gate'),err=document.getElementById('gerr'),btn=document.getElementById('gbtn');
-  var mode='login';
-  function call(b){return fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
-  function show(){gate.classList.remove('hide');}
-  function hide(){gate.classList.add('hide');}
-  document.querySelectorAll('.gt').forEach(function(t){
-    t.onclick=function(){
-      document.querySelectorAll('.gt').forEach(function(x){x.classList.remove('on');});
-      t.classList.add('on'); mode=t.getAttribute('data-mode');
-      document.getElementById('gname').classList.toggle('hide', mode!=='register');
-      btn.textContent = mode==='register'?'إنشاء الحساب':'دخول';
-      err.textContent='';
-    };
-  });
-  function addOut(name){
-    var side=document.getElementById('side');
-    if(!side || document.querySelector('.gout')) return;
-    var d=document.createElement('div');d.className='gout';
-    d.innerHTML='<span>'+(name||'')+'</span><button class="gt" id="logout">خروج</button>';
-    side.appendChild(d);
-    document.getElementById('logout').onclick=function(){
-      var t=localStorage.getItem('ea_token')||'';
-      call({action:'logout',token:t});
-      localStorage.removeItem('ea_token');
-      show();
-    };
-  }
-  btn.onclick=function(){
-    var phone=(document.getElementById('gphone').value||'').trim();
-    var pin=(document.getElementById('gpin').value||'').trim();
-    var name=(document.getElementById('gname').value||'').trim();
-    if(!phone||!pin){err.textContent='اكتب الرقم والباسورد';return;}
-    btn.disabled=true;err.textContent='';
-    var body = mode==='register' ? {action:'register',name:name,phone:phone,pin:pin} : {action:'login',phone:phone,pin:pin};
-    call(body).then(function(d){
-      btn.disabled=false;
-      if(!d.ok){err.textContent=d.error||'حصل خطأ';return;}
-      localStorage.setItem('ea_token',d.token);
-      localStorage.setItem('ea_name',d.name||'');
-      hide(); addOut(d.name);
-    }).catch(function(){btn.disabled=false;err.textContent='مشكلة اتصال — جرب تاني';});
-  };
-  var t=localStorage.getItem('ea_token');
-  if(!t){show();return;}
-  call({action:'me',token:t}).then(function(d){
-    if(d && d.ok){hide();addOut(d.name||localStorage.getItem('ea_name'));}
-    else {localStorage.removeItem('ea_token');show();}
-  }).catch(function(){hide();});
-})();
-</script>
+
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 
-<div id="gate">
-  <div class="gbox">
-    <div class="glogo">EASY AI</div>
-    <p class="gsub">سجّل دخولك عشان تكمّل</p>
-    <div class="gtabs">
-      <button class="gt on" data-mode="login">تسجيل دخول</button>
-      <button class="gt" data-mode="register">حساب جديد</button>
-    </div>
-    <input id="gname" class="gf hide" placeholder="اسمك">
-    <input id="gphone" class="gf" placeholder="رقم الموبايل" inputmode="tel">
-    <input id="gpin" class="gf" placeholder="الباسورد (4 لـ8 أرقام)" type="password" inputmode="numeric">
-    <button id="gbtn" class="gsubmit">دخول</button>
-    <div id="gerr" class="gerr"></div>
-  </div>
-</div>
 </body>
 </html>

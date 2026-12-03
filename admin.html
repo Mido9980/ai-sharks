@@ -63,14 +63,12 @@ textarea{min-height:70px;margin-top:8px}
   function call(body){ body.password=pass; return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}); }
   function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
 
-  document.getElementById('login').classList.add('hide');
-  document.getElementById('panel').classList.remove('hide');
-  load();
+  document.getElementById('panel').classList.add('hide');
 
   document.getElementById('loginBtn').onclick=function(){
     pass=document.getElementById('pass').value;
     call({action:'login'}).then(function(d){
-      if(!d.ok){msg.textContent=d.error||'خطأ';return;}
+      if(!d.ok){msg.innerHTML=(d.error==='not_initialized')?'لسه مفيش كلمة سر - <a href="owner.html" style="color:#ffcf5c">سجل من هنا</a>':(d.error||'خطأ');return;}
       document.getElementById('login').classList.add('hide');
       document.getElementById('panel').classList.remove('hide');
       load();

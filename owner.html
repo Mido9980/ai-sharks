@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إعداد حساب المدير — AI Sharks</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#07070a;--card:#101018;--line:#242433;--gold:#ffcf5c;--txt:#f2f2f7;--mut:#9a9aad}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#141420 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px}
+h1{font-size:21px;margin:0 0 6px}
+p.sub{margin:0 0 20px;color:var(--mut);font-size:14px;line-height:1.7}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0b12;color:var(--txt);font-size:15px;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+button{width:100%;margin-top:20px;padding:14px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+button:disabled{opacity:.6}
+.msg{margin-top:14px;font-size:14px;line-height:1.7}
+.ok{color:#57d38c}.err{color:#ff7a7a}
+a{color:var(--gold)}
+.hint{margin-top:18px;font-size:12.5px;color:var(--mut);line-height:1.8;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="title">إعداد حساب المدير</h1>
+  <p class="sub" id="sub">عيّن كلمة السر بتاعتك انت. مفيش كلمة سر افتراضية، ومحدش يقدر يفتح لوحة الإدارة غيرك.</p>
+
+  <form id="f">
+    <div id="curWrap" class="hide" style="display:none">
+      <label>كلمة السر الحالية</label>
+      <input id="cur" type="password" autocomplete="current-password">
+    </div>
+
+    <label id="newLbl">كلمة السر الجديدة</label>
+    <input id="np" type="password" autocomplete="new-password" placeholder="6 حروف أو أرقام على الأقل">
+
+    <label>تأكيد كلمة السر</label>
+    <input id="np2" type="password" autocomplete="new-password">
+
+    <div id="walletWrap">
+      <label>رقم المحفظة (اختياري)</label>
+      <input id="wallet" inputmode="numeric" placeholder="01xxxxxxxxx">
+      <label>نوع المحفظة</label>
+      <select id="wtype">
+        <option>اتصالات كاش</option>
+        <option>فودافون كاش</option>
+        <option>أورنج كاش</option>
+        <option>إنستاباي</option>
+      </select>
+    </div>
+
+    <button id="btn" type="submit">حفظ</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <div class="hint" id="hint"></div>
+</div>
+<script>
+(function(){
+  var API='https://shark-vision-labs.base44.app/functions/sharkAdmin';
+  var mode='setup', msg=document.getElementById('msg'), btn=document.getElementById('btn');
+  function call(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+  function paint(){
+    var setup = mode==='setup';
+    document.getElementById('title').textContent = setup ? 'إعداد حساب المدير' : 'تغيير كلمة السر';
+    document.getElementById('sub').textContent = setup
+      ? 'عيّن كلمة السر بتاعتك انت. مفيش كلمة سر افتراضية، ومحدش يفتح لوحة الإدارة غيرك.'
+      : 'ادخل كلمة السر الحالية وحدد الجديدة.';
+    document.getElementById('curWrap').style.display = setup ? 'none' : 'block';
+    document.getElementById('walletWrap').style.display = setup ? 'block' : 'none';
+    document.getElementById('hint').innerHTML = setup
+      ? 'بعد الحفظ تقدر تفتح لوحة الإدارة من <a href="admin.html">admin.html</a> بنفس كلمة السر.'
+      : 'لو نسيت كلمة السر، مفيش استرجاع تلقائي — تواصل مع الدعم.';
+  }
+  call({action:'state'}).then(function(d){
+    mode = d.initialized ? 'change' : 'setup';
+    paint();
+  }).catch(function(){ paint(); });
+
+  document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    var np=document.getElementById('np').value||'';
+    var np2=document.getElementById('np2').value||'';
+    var cur=document.getElementById('cur').value||'';
+    msg.className='msg';msg.textContent='';
+    if(np.length<6){msg.className='msg err';msg.textContent='كلمة السر لازم 6 حروف أو أرقام على الأقل';return;}
+    if(np!==np2){msg.className='msg err';msg.textContent='التأكيد مش مطابق';return;}
+    btn.disabled=true;
+    var body = mode==='setup'
+      ? {action:'init',new_password:np,wallet_number:document.getElementById('wallet').value,wallet_type:document.getElementById('wtype').value}
+      : {action:'change_pass',password:cur,new_password:np};
+    call(body).then(function(d){
+      btn.disabled=false;
+      if(!d.ok){msg.className='msg err';msg.textContent=d.error||'حصل خطأ';return;}
+      msg.className='msg ok';
+      msg.innerHTML = mode==='setup'
+        ? 'تم إنشاء الحساب. <a href="admin.html">افتح لوحة الإدارة</a>'
+        : 'تم تغيير كلمة السر. <a href="admin.html">ارجع للوحة</a>';
+      document.getElementById('np').value='';document.getElementById('np2').value='';document.getElementById('cur').value='';
+      if(mode==='setup'){mode='change';setTimeout(paint,1500);}
+    }).catch(function(){btn.disabled=false;msg.className='msg err';msg.textContent='تعذر الاتصال';});
+  });
+})();
+</script>
+</body>
+</html>
