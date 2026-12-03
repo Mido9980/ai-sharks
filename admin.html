@@ -54,6 +54,20 @@ textarea{min-height:70px;margin-top:8px}
       <button class="btn ghost" id="cfgBtn">إعدادات المحفظة</button>
     </div>
     <div id="list"></div>
+    <div id="keysBox" style="margin-top:26px">
+      <h2 style="font-size:17px;margin:0 0 6px">مفاتيح الـAPI</h2>
+      <p class="sub" style="margin:0 0 12px">ضيف مفاتيحك هنا وهيشتغل بيها كل الوكلاء. المفاتيح متشفّرة ومش بتظهر كاملة.</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <select id="kProvider" style="padding:10px;border-radius:10px;background:#0b0b12;color:#eee;border:1px solid #242433">
+          <option value="orca">OrcaRouter</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+        <input id="kLabel" placeholder="اسم المفتاح (اختياري)" style="flex:1;min-width:140px;padding:10px;border-radius:10px;background:#0b0b12;color:#eee;border:1px solid #242433">
+        <input id="kValue" placeholder="الصق المفتاح" style="flex:2;min-width:200px;padding:10px;border-radius:10px;background:#0b0b12;color:#eee;border:1px solid #242433">
+        <button class="btn" id="kAdd">إضافة</button>
+      </div>
+      <div id="keyList" style="margin-top:12px"></div>
+    </div>
   </div>
 </div>
 <script>
@@ -71,7 +85,45 @@ textarea{min-height:70px;margin-top:8px}
       if(!d.ok){msg.innerHTML=(d.error==='not_initialized')?'لسه مفيش كلمة سر - <a href="owner.html" style="color:#ffcf5c">سجل من هنا</a>':(d.error||'خطأ');return;}
       document.getElementById('login').classList.add('hide');
       document.getElementById('panel').classList.remove('hide');
-      load();
+      load(); loadKeys();
+    });
+  };
+
+
+  var KAPI='https://shark-vision-labs.base44.app/functions/sharkKeys';
+  function kcall(b){ b.password=pass; return fetch(KAPI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json();}); }
+  function loadKeys(){
+    kcall({action:'list'}).then(function(d){
+      var box=document.getElementById('keyList');
+      if(!d.ok){ box.innerHTML='<div class="meta">'+(d.error||'')+'</div>'; return; }
+      if(!d.keys.length){ box.innerHTML='<div class="meta">مفيش مفاتيح مضافة — ضيف مفتاح OrcaRouter أو Gemini فوق.</div>'; return; }
+      box.innerHTML='';
+      d.keys.forEach(function(k){
+        var el=document.createElement('div');
+        el.className='t';
+        el.style.padding='12px';
+        el.innerHTML='<div class="top"><b>'+k.label+'</b><span class="badge '+(k.active?'b-active':'b-paused')+'">'+(k.active?'مفعّل':'موقوف')+'</span></div>'+
+          '<div class="meta">'+(k.provider==='gemini'?'Gemini':'OrcaRouter')+' · ينتهي بـ'+k.last4+' · '+(k.last_status||'')+'</div>'+
+          '<div class="row" style="margin-top:8px;gap:8px">'+
+            '<button class="btn ghost" data-t="'+k.id+'">اختبار</button>'+
+            '<button class="btn ghost" data-g="'+k.id+'">'+(k.active?'إيقاف':'تفعيل')+'</button>'+
+            '<button class="btn ghost" data-d="'+k.id+'">حذف</button>'+
+          '</div>';
+        el.querySelector('[data-t]').onclick=function(){ this.disabled=true; var b=this; kcall({action:'test',id:k.id}).then(function(r){ msg.textContent=r.ok?('النتيجة: '+r.status):(r.error||'خطأ'); loadKeys(); b.disabled=false; }); };
+        el.querySelector('[data-g]').onclick=function(){ kcall({action:'toggle',id:k.id}).then(loadKeys); };
+        el.querySelector('[data-d]').onclick=function(){ if(!confirm('تحذف المفتاح؟')) return; kcall({action:'delete',id:k.id}).then(loadKeys); };
+        box.appendChild(el);
+      });
+    });
+  }
+  document.getElementById('kAdd').onclick=function(){
+    var key=document.getElementById('kValue').value.trim();
+    if(key.length<12){ msg.textContent='المفتاح قصير'; return; }
+    var btn=this; btn.disabled=true;
+    kcall({action:'add',provider:document.getElementById('kProvider').value,label:document.getElementById('kLabel').value,key:key}).then(function(d){
+      btn.disabled=false;
+      msg.textContent = d.ok ? 'تم إضافة المفتاح' : (d.error||'خطأ');
+      if(d.ok){ document.getElementById('kValue').value=''; document.getElementById('kLabel').value=''; loadKeys(); }
     });
   };
 
