@@ -54,6 +54,13 @@ textarea{min-height:70px;margin-top:8px}
       <button class="btn ghost" id="cfgBtn">إعدادات المحفظة</button>
     </div>
     <div id="list"></div>
+
+    <div id="credBox" style="margin-top:26px">
+      <h2 style="font-size:17px;margin:0 0 6px">طلبات رصيد الإنشاءات</h2>
+      <p class="sub" style="margin:0 0 12px">كل عميل حوّل على المحفظة وطلب باقة، بتظهر هنا — اضغط «تفعيل» فيضاف له 50 إنشاء.</p>
+      <div id="credList"></div>
+    </div>
+
     <div id="keysBox" style="margin-top:26px">
       <h2 style="font-size:17px;margin:0 0 6px">مفاتيح الـAPI</h2>
       <p class="sub" style="margin:0 0 12px">ضيف مفاتيحك هنا وهيشتغل بيها كل الوكلاء. المفاتيح متشفّرة ومش بتظهر كاملة.</p>
@@ -126,6 +133,27 @@ textarea{min-height:70px;margin-top:8px}
       if(d.ok){ document.getElementById('kValue').value=''; document.getElementById('kLabel').value=''; loadKeys(); }
     });
   };
+
+
+  function loadCredits(){
+    fetch('https://shark-vision-labs.base44.app/functions/sharkCredit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pending',password:pass})})
+    .then(function(r){return r.json();}).then(function(d){
+      var box=document.getElementById('credList');
+      if(!d.ok){box.innerHTML='<p class="sub">'+d.error+'</p>';return;}
+      if(!d.requests.length){box.innerHTML='<p class="sub">مفيش طلبات معلقة.</p>';return;}
+      box.innerHTML=d.requests.map(function(x){
+        return '<div class="card" style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border:1px solid #2a2a38;border-radius:12px;margin-bottom:8px">'+
+          '<div><b>'+x.name+'</b><div class="sub" style="font-size:13px">'+x.phone+' · عملية '+x.ref+' · '+x.amount+' جنيه</div></div>'+
+          '<button class="btn" onclick="approveCred(\''+x.id+'\')">تفعيل</button></div>';
+      }).join('');
+    });
+  }
+  window.approveCred=function(id){
+    fetch('https://shark-vision-labs.base44.app/functions/sharkCredit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'approve',password:pass,id:id})})
+    .then(function(r){return r.json();}).then(function(d){ alert(d.ok?'تم تفعيل 50 إنشاء':'خطأ: '+d.error); loadCredits(); });
+  };
+  var _oldLoad=load;
+  load=function(){ _oldLoad(); loadCredits(); };
 
   function load(){
     call({action:'stats'}).then(function(s){

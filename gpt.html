@@ -259,5 +259,56 @@ footer{padding:8px 16px 16px}
 
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 
+
+<div id="crBar" style="position:fixed;left:12px;bottom:12px;z-index:60;background:#12121a;border:1px solid #2a2a38;border-radius:14px;padding:8px 10px;font:13px/1.6 system-ui;color:#e8e8f0;display:flex;gap:8px;align-items:center;box-shadow:0 6px 22px rgba(0,0,0,.45)">
+  <span id="crTxt">الرصيد: —</span>
+  <button id="crBuy" style="background:#ffcf5c;color:#111;border:0;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer">اشتري رصيد</button>
+</div>
+<div id="crModal" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#0f0f16;border:1px solid #2a2a38;border-radius:16px;max-width:360px;width:100%;padding:18px;color:#e8e8f0;font:14px/1.8 system-ui">
+    <b style="color:#ffcf5c">باقة 50 إنشاء = 100 جنيه</b>
+    <p style="margin:8px 0;color:#a9a9bd">حوّل على محفظة اتصالات كاش: <code id="crWal">0110***398</code> ثم اكتب رقمك ورقم العملية.</p>
+    <input id="crPhone" placeholder="رقم الموبايل" inputmode="tel" style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a2a38;background:#15151f;color:#fff;margin-bottom:8px">
+    <input id="crRef" placeholder="رقم عملية التحويل" style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a2a38;background:#15151f;color:#fff;margin-bottom:10px">
+    <button id="crSend" style="width:100%;background:#ffcf5c;color:#111;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer">إرسال الطلب</button>
+    <div id="crMsg" style="margin-top:8px;color:#8ee6a0;font-size:13px"></div>
+    <button id="crClose" style="width:100%;margin-top:10px;background:transparent;color:#8a8aa0;border:0;cursor:pointer">إغلاق</button>
+  </div>
+</div>
+<script>
+(function(){
+  var API='https://shark-vision-labs.base44.app/functions/sharkCredit';
+  var phone=localStorage.getItem('ea_phone')||'';
+  var credits=0;
+  var txt=document.getElementById('crTxt'), modal=document.getElementById('crModal'), msg=document.getElementById('crMsg');
+  function call(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+  function paint(){ txt.textContent = phone ? ('الرصيد: '+credits+' إنشاء') : 'سجّل رقمك للرصيد'; }
+  function load(){ if(!phone){paint();return;} call({action:'balance',phone:phone}).then(function(d){ if(d.ok){credits=d.credits;} paint(); }); }
+  document.getElementById('crBuy').onclick=function(){ modal.style.display='flex'; msg.textContent=''; };
+  document.getElementById('crClose').onclick=function(){ modal.style.display='none'; };
+  document.getElementById('crSend').onclick=function(){
+    var ph=(document.getElementById('crPhone').value||'').replace(/\D/g,''), rf=document.getElementById('crRef').value||'';
+    call({action:'request',phone:ph,ref:rf}).then(function(d){
+      if(d.ok){ localStorage.setItem('ea_phone',ph); phone=ph; msg.style.color='#8ee6a0'; msg.textContent='تم استلام الطلب، هيتفعل بعد تأكيد التحويل.'; load(); }
+      else { msg.style.color='#ff8a8a'; msg.textContent=d.error||'خطأ'; }
+    });
+  };
+  var origFetch=window.fetch;
+  window.fetch=function(u,o){
+    var url=String(u);
+    if(url.indexOf('gptChat')>-1 && o && o.method==='POST'){
+      if(!phone){ modal.style.display='flex'; msg.style.color='#ffcf5c'; msg.textContent='اكتب رقمك الأول عشان نحسب رصيدك.'; return Promise.resolve(new Response(JSON.stringify({ok:false,error:'اكتب رقمك في خانة الرصيد'}),{status:200,headers:{'Content-Type':'application/json'}})); }
+      if(credits<=0){ modal.style.display='flex'; msg.style.color='#ffcf5c'; msg.textContent='رصيدك خلص — اشترى باقة 50 إنشاء بـ100 جنيه.'; return Promise.resolve(new Response(JSON.stringify({ok:false,error:'الرصيد خلص — اشترى باقة من الزرار تحت'}),{status:200,headers:{'Content-Type':'application/json'}})); }
+    }
+    return origFetch.apply(this,arguments).then(function(res){
+      if(url.indexOf('gptChat')>-1 && o && o.method==='POST'){
+        res.clone().json().then(function(d){ if(d && d.ok){ call({action:'spend',phone:phone,kind:'chat'}).then(function(s){ if(s.ok){credits=s.credits;paint();} }); } }).catch(function(){});
+      }
+      return res;
+    });
+  };
+  load();
+})();
+</script>
 </body>
 </html>
