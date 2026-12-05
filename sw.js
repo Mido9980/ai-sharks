@@ -1,4 +1,4 @@
-const CACHE = 'sharks-v3';
+const CACHE = 'ai-sharks-v3';
 const SHELL = ['./', 'index.html', 'gpt.html', 'chat.html', 'rent.html', 'admin.html', 'manifest.webmanifest', 'icons/i192.png', 'icons/i512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
