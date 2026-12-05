@@ -5,7 +5,7 @@
   "description": "وكيل ذكاء اصطناعي مصري لخدمة العملاء والمبيعات: بيرد بالعامية، بيتدرب على بياناتك، وبيشتغل 24/7.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "./gpt.html",
   "scope": "./",
   "display": "standalone",
   "display_override": [
