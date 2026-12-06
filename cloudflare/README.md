@@ -30,3 +30,10 @@ wrangler deploy
 
 ## الدومين
 من لوحة Cloudflare: Workers & Pages → easy-chat → Settings → Domains & Routes → Add custom domain.
+
+## نشر تلقائي مع كل push (اختياري)
+انسخ `ci/cloudflare.yml` إلى `.github/workflows/cloudflare.yml` في الريبو،
+ثم من GitHub → Settings → Secrets and variables → Actions أضف:
+- `CLOUDFLARE_API_TOKEN` (صلاحية Workers Scripts: Edit + Workers KV Storage: Edit)
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_KV_ID` (ناتج `wrangler kv namespace create CREDITS`)
