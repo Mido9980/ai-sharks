@@ -1,0 +1,10 @@
+# Same-origin API proxy: the Netlify site serves the AI Sharks backend under /api/*
+# so every page talks to one origin and CORS stops mattering.
+/api/assistant  https://shark-vision-labs.base44.app/functions/gptChat      200
+/api/chat       https://shark-vision-labs.base44.app/functions/sharkTenant  200
+/api/credit     https://shark-vision-labs.base44.app/functions/sharkCredit  200
+/api/admin      https://shark-vision-labs.base44.app/functions/sharkAdmin   200
+/api/keys       https://shark-vision-labs.base44.app/functions/sharkKeys    200
+/api/paymob     https://shark-vision-labs.base44.app/functions/paymobPay    200
+/api/user       https://shark-vision-labs.base44.app/functions/sharkUser    200
+/api/*          https://shark-vision-labs.base44.app/functions/:splat       200

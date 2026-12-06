@@ -1,0 +1,9 @@
+name = "ai-sharks-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# Optional custom domain (needs the zone on Cloudflare):
+# routes = [{ pattern = "api.aisharks.app/*", zone_name = "aisharks.app" }]
+
+[vars]
+UPSTREAM = "https://shark-vision-labs.base44.app/functions"
