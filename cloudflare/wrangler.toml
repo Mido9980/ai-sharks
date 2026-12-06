@@ -1,0 +1,19 @@
+name = "easy-chat"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "CREDITS"
+id = "PUT_KV_ID_HERE"
+
+[vars]
+AI_BASE = "https://backend.sovereigneg.com/v1"
+AI_MODEL = "gpt-oss-20b"
+PRICE_EGP = "100"
+PACK_CREDITS = "50"
+WALLET = "01100102398"
+WALLET_TYPE = "اتصالات كاش"
